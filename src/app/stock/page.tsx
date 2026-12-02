@@ -71,13 +71,18 @@ export default function StockPage() {
 	return (
 		<>
 			<header className="w-full bg-white shadow-sm border-b">
-				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex justify-between items-center">
+				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
 					<h1 className="text-3xl font-bold text-gray-900">
-						Stock de Autos
+						Perez Automotora - Administración
 					</h1>
-					<Link href="/" className="text-blue-500 hover:text-blue-700">
-						← Volver
-					</Link>
+					<div className="flex gap-3">
+						<Link href="/" className="px-6 py-2 bg-black hover:bg-gray-900 text-white font-semibold rounded-lg transition-colors flex items-center gap-2">
+							<span>⬅️</span> Inicio
+						</Link>
+						<Link href="/upload" className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-2">
+							<span>📤</span> Subir Auto
+						</Link>
+					</div>
 				</div>
 			</header>
 

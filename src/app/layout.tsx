@@ -12,9 +12,21 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="es">
-			<body className="antialiased">
-				{children}
+		<html lang="es" suppressHydrationWarning>
+			<body className="antialiased flex flex-col min-h-screen">
+				<main className="flex-1">
+					{children}
+				</main>
+				<footer className="w-full bg-gray-900 text-gray-300 text-center py-4">
+					<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+						<p className="text-sm">
+							© {new Date().getFullYear()} Pérez Automotora. Todos los derechos reservados.
+						</p>
+						<p className="text-xs text-gray-500 mt-1">
+							Creado por <span className="text-blue-400 font-semibold">ncastillo</span>
+						</p>
+					</div>
+				</footer>
 			</body>
 		</html>
 	);
