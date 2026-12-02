@@ -399,10 +399,6 @@ export default function StockPage() {
 											{selectedAuto.deuda ? '✅ Sí' : '❌ No'}
 										</p>
 									</div>
-									<div className="border-l-4 border-blue-500 pl-4">
-										<p className="text-sm text-gray-600">ID del Auto</p>
-										<p className="text-sm font-mono bg-gray-100 p-2 rounded">{selectedAuto.id}</p>
-									</div>
 								</div>
 							</div>
 
