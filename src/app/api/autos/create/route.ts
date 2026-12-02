@@ -46,8 +46,8 @@ export async function POST(request: NextRequest) {
 		console.log('Step 9: Preparing INSERT statement');
 
 		const stmt = db.prepare(`
-			INSERT INTO autos (id, marca, modelo, año, precio, descripcion, kilometraje, createdAt)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+			INSERT INTO autos (id, marca, modelo, año, precio, descripcion, kilometraje, cilindrada, color, estado, version, deuda, createdAt)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		`);
 		console.log('Step 10: Statement prepared');
 
@@ -59,6 +59,11 @@ export async function POST(request: NextRequest) {
 			Number(carData.precio),
 			String(carData.descripcion || ''),
 			Number(carData.kilometraje || 0),
+			Number(carData.cilindrada || 0),
+			String(carData.color || ''),
+			String(carData.estado || 'nuevo'),
+			String(carData.version || ''),
+			Boolean(carData.deuda) ? 1 : 0,
 			new Date().toISOString()
 		);
 		console.log('Step 11: Statement bound');
