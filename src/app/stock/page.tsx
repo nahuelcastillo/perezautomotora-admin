@@ -76,24 +76,7 @@ export default function StockPage() {
 		});
 	}, [autos, searchTerm, filterEstado, filterPrecioMin, filterPrecioMax]);
 
-	const handleDelete = async (autoId: string) => {
-		if (!confirm('¿Estás seguro de que quieres eliminar este auto?')) return;
-
-		try {
-			const response = await fetch(`/api/autos/delete/${autoId}`, {
-				method: 'DELETE',
-			});
-
-			if (response.ok) {
-				setAutos(autos.filter(a => a.id !== autoId));
-				setSelectedAuto(null);
-			} else {
-				setError('Error al eliminar el auto');
-			}
-		} catch (err) {
-			setError(`Error: ${err}`);
-		}
-	};
+	
 
 	return (
 		<>
@@ -416,22 +399,10 @@ export default function StockPage() {
 							<div className="flex gap-4 pt-6 border-t border-gray-200">
 								<Link
 									href={`/stock/${selectedAuto.id}`}
-									className="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors inline-block"
+										className="px-6 py-3 bg-slate-600 hover:bg-slate-700 text-white font-semibold rounded-lg transition-colors inline-block"
 								>
 									✏️ Editar Auto
 								</Link>
-								<button
-									onClick={() => handleDelete(selectedAuto.id)}
-									className="px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-lg transition-colors"
-								>
-									🗑️ Eliminar Auto
-								</button>
-								<button
-									onClick={() => setSelectedAuto(null)}
-									className="px-6 py-3 bg-gray-300 hover:bg-gray-400 text-gray-900 font-semibold rounded-lg transition-colors"
-								>
-									Cerrar
-								</button>
 							</div>
 						</div>
 					</div>

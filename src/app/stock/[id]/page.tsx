@@ -221,9 +221,7 @@ export default function EditAutoPage() {
 					<h1 className="text-3xl font-bold text-gray-900">
 						Editar: {auto.marca} {auto.modelo}
 					</h1>
-					<Link href="/stock" className="px-6 py-2 bg-black hover:bg-gray-900 text-white font-semibold rounded-lg transition-colors flex items-center gap-2">
-						<span>⬅️</span> Volver
-					</Link>
+					
 				</div>
 			</header>
 

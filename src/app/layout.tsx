@@ -23,7 +23,7 @@ export default function RootLayout({
 							© {new Date().getFullYear()} Pérez Automotora. Todos los derechos reservados.
 						</p>
 						<p className="text-xs text-gray-500 mt-1">
-							Creado por <span className="text-blue-400 font-semibold">ncastillo</span>
+							Creado por <a href="https://nahuelcastillo.github.io/" target="_blank" rel="noopener noreferrer"><span className="text-blue-400 font-semibold">ncastillo</span></a>
 						</p>
 					</div>
 				</footer>
