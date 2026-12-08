@@ -35,6 +35,8 @@ export default function StockPage() {
 	const [filterEstado, setFilterEstado] = useState<string>('');
 	const [filterPrecioMin, setFilterPrecioMin] = useState<string>('');
 	const [filterPrecioMax, setFilterPrecioMax] = useState<string>('');
+	const [filterAñoMin, setFilterAñoMin] = useState<string>('');
+	const [filterAñoMax, setFilterAñoMax] = useState<string>('');
 
 	useEffect(() => {
 		fetchAutos();
@@ -72,9 +74,13 @@ export default function StockPage() {
 				(!filterPrecioMin || auto.precio >= Number(filterPrecioMin)) &&
 				(!filterPrecioMax || auto.precio <= Number(filterPrecioMax));
 
-			return matchesSearch && matchesEstado && matchesPrecio;
+			const matchesAño = 
+				(!filterAñoMin || auto.año >= Number(filterAñoMin)) &&
+				(!filterAñoMax || auto.año <= Number(filterAñoMax));
+
+			return matchesSearch && matchesEstado && matchesPrecio && matchesAño;
 		});
-	}, [autos, searchTerm, filterEstado, filterPrecioMin, filterPrecioMax]);
+	}, [autos, searchTerm, filterEstado, filterPrecioMin, filterPrecioMax, filterAñoMin, filterAñoMax]);
 
 	
 
@@ -136,36 +142,57 @@ export default function StockPage() {
 									>
 										<option value="">Todos</option>
 										<option value="nuevo">Nuevo</option>
+										<option value="semi-nuevo">Semi Nuevo</option>
 										<option value="usado">Usado</option>
-										<option value="seminuevo">Seminuevo</option>
 									</select>
 								</div>
 
 								{/* Filtro Precio */}
 								<div className="mb-6">
 									<label className="block text-sm font-medium text-gray-700 mb-2">
-										Precio Mínimo ($)
+										Precio ($)
 									</label>
-									<input
-										type="number"
-										placeholder="0"
-										value={filterPrecioMin}
-										onChange={(e) => setFilterPrecioMin(e.target.value)}
-										className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-									/>
+									<div className="flex gap-2 items-center">
+										<input
+											type="number"
+											placeholder="Mín"
+											value={filterPrecioMin}
+											onChange={(e) => setFilterPrecioMin(e.target.value)}
+											className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+										/>
+										<span className="text-gray-400 text-sm flex-shrink-0">-</span>
+										<input
+											type="number"
+											placeholder="Máx"
+											value={filterPrecioMax}
+											onChange={(e) => setFilterPrecioMax(e.target.value)}
+											className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+										/>
+									</div>
 								</div>
 
+								{/* Filtro Año */}
 								<div className="mb-6">
 									<label className="block text-sm font-medium text-gray-700 mb-2">
-										Precio Máximo ($)
+										Año
 									</label>
-									<input
-										type="number"
-										placeholder="999999"
-										value={filterPrecioMax}
-											onChange={(e) => setFilterPrecioMax(e.target.value)}
-										className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-									/>
+									<div className="flex gap-2 items-center">
+										<input
+											type="number"
+											placeholder="Mín"
+											value={filterAñoMin}
+											onChange={(e) => setFilterAñoMin(e.target.value)}
+											className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+										/>
+										<span className="text-gray-400 text-sm flex-shrink-0">-</span>
+										<input
+											type="number"
+											placeholder="Máx"
+											value={filterAñoMax}
+											onChange={(e) => setFilterAñoMax(e.target.value)}
+											className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+										/>
+									</div>
 								</div>
 
 								{/* Botón Limpiar Filtros */}
@@ -175,6 +202,8 @@ export default function StockPage() {
 										setFilterEstado('');
 										setFilterPrecioMin('');
 										setFilterPrecioMax('');
+										setFilterAñoMin('');
+										setFilterAñoMax('');
 									}}
 									className="w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold rounded-lg transition-colors"
 								>
