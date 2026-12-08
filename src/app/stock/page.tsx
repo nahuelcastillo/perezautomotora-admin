@@ -11,10 +11,12 @@ interface Auto {
 	modelo: string;
 	año: number;
 	precio: number;
+	moneda: string;
 	descripcion: string;
 	kilometraje: number;
 	cilindrada: number;
 	deuda: string;
+	stock: number;
 	color: string;
 	estado: string;
 	version: string;
@@ -292,7 +294,7 @@ export default function StockPage() {
 
 												{/* Precio */}
 												<p className="text-2xl font-bold text-blue-600 mb-4">
-													${auto.precio.toLocaleString()}
+													${auto.precio.toLocaleString()} {auto.moneda}
 												</p>
 
 												{/* Botón Detalles */}
@@ -387,7 +389,7 @@ export default function StockPage() {
 									</div>
 									<div className="border-l-4 border-blue-500 pl-4">
 										<p className="text-sm text-gray-600">Precio</p>
-										<p className="text-lg font-semibold text-blue-600">${selectedAuto.precio.toLocaleString()}</p>
+										<p className="text-lg font-semibold text-blue-600">${selectedAuto.precio.toLocaleString()} {selectedAuto.moneda}</p>
 									</div>
 									<div className="border-l-4 border-blue-500 pl-4">
 										<p className="text-sm text-gray-600">Color</p>
@@ -407,8 +409,8 @@ export default function StockPage() {
 									</div>
 									<div className="border-l-4 border-blue-500 pl-4">
 										<p className="text-sm text-gray-600">Deuda</p>
-										<p className="text-lg font-semibold text-gray-900">
-											{selectedAuto.deuda === 'con deuda' ? '✅ Sí' : '❌ No'}
+										<p className="text-lg font-semibold text-gray-900 capitalize">
+											{selectedAuto.deuda}
 										</p>
 									</div>
 								</div>
