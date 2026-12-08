@@ -21,6 +21,8 @@ interface Auto {
 	version: string;
 	fotos: string[];
 	createdAt: string;
+	moneda: string;
+	stock: number;
 }
 
 export default function EditAutoPage() {
@@ -47,6 +49,8 @@ export default function EditAutoPage() {
 		color: '',
 		estado: 'nuevo',
 		version: '',
+		moneda: 'USD',
+		stock: 1,
 	});
 
 	useEffect(() => {
@@ -77,6 +81,8 @@ export default function EditAutoPage() {
 						color: foundAuto.color || '',
 						estado: foundAuto.estado || 'nuevo',
 						version: foundAuto.version || '',
+						moneda: foundAuto.moneda || 'USD',
+						stock: foundAuto.stock || 1,
 					});
 				} else {
 					setError('Auto no encontrado');
@@ -101,7 +107,7 @@ export default function EditAutoPage() {
 				? (e.target as HTMLInputElement).checked ? 'con deuda' : 'sin deuda'
 				: type === 'checkbox' 
 				? (e.target as HTMLInputElement).checked
-				: name === 'año' || name === 'precio' || name === 'kilometraje' || name === 'cilindrada'
+				: name === 'año' || name === 'precio' || name === 'kilometraje' || name === 'cilindrada' || name === 'stock'
 				? Number(value)
 				: value,
 		}));
@@ -403,6 +409,39 @@ export default function EditAutoPage() {
 											Tiene Deuda
 										</span>
 									</label>
+								</div>
+
+								{/* Moneda */}
+								<div>
+									<label className="block text-sm font-medium text-gray-700 mb-2">
+										Moneda
+									</label>
+									<select
+										name="moneda"
+										value={formData.moneda}
+										onChange={handleInputChange}
+										className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+									>
+										<option value="USD">USD</option>
+										<option value="ARS">ARS</option>
+										<option value="UYU">UYU</option>
+									</select>
+								</div>
+
+								{/* Stock */}
+								<div>
+									<label className="block text-sm font-medium text-gray-700 mb-2">
+										Stock (Unidades)
+									</label>
+									<input
+										type="number"
+										name="stock"
+										value={formData.stock}
+										onChange={handleInputChange}
+										className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+										placeholder="1"
+										min="0"
+									/>
 								</div>
 							</div>
 

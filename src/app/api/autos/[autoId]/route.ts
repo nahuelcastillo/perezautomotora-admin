@@ -20,7 +20,7 @@ export async function PUT(
 
 		const body = (await request.json()) as any;
 
-		const { marca, modelo, año, precio, descripcion, kilometraje, cilindrada, deuda, color, estado, version } = body;
+		const { marca, modelo, año, precio, descripcion, kilometraje, cilindrada, deuda, color, estado, version, moneda, stock } = body;
 
 		if (!marca || !modelo || !año || !precio) {
 			return NextResponse.json(
@@ -31,7 +31,7 @@ export async function PUT(
 
 		const stmt = db.prepare(`
 			UPDATE autos 
-			SET marca = ?, modelo = ?, año = ?, precio = ?, descripcion = ?, kilometraje = ?, cilindrada = ?, deuda = ?, color = ?, estado = ?, version = ?
+			SET marca = ?, modelo = ?, año = ?, precio = ?, descripcion = ?, kilometraje = ?, cilindrada = ?, deuda = ?, color = ?, estado = ?, version = ?, moneda = ?, stock = ?
 			WHERE id = ?
 		`);
 
@@ -47,6 +47,8 @@ export async function PUT(
 			String(color || ''),
 			String(estado || 'nuevo'),
 			String(version || ''),
+			String(moneda || 'USD'),
+			Number(stock || 1),
 			autoId
 		);
 
