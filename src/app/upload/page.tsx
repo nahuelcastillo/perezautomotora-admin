@@ -8,10 +8,12 @@ interface CarData {
 	modelo: string;
 	año: number;
 	precio: number;
+	moneda: string;
 	descripcion: string;
 	kilometraje: number;
 	cilindrada: number;
-	deuda: boolean;
+	deuda: string;
+	stock: number;
 	color: string;
 	estado: string;
 	version: string;
@@ -33,18 +35,23 @@ export default function UploadPage() {
 		modelo: '',
 		año: new Date().getFullYear(),
 		precio: 0,
+		moneda: 'USD',
 		descripcion: '',
 		kilometraje: 0,
 		cilindrada: 0,
-		deuda: false,
+		deuda: 'sin deuda',
+		stock: 1,
 		color: '',
 		estado: 'nuevo',
 		version: '',
 	});
 
 	const [files, setFiles] = useState<File[]>([]);
+	const [previews, setPreviews] = useState<string[]>([]);
 	const [isLoading, setIsLoading] = useState(false);
 	const [message, setMessage] = useState('');
+	const [showSuccessModal, setShowSuccessModal] = useState(false);
+	const [uploadedAutoId, setUploadedAutoId] = useState('');
 
 	const handleInputChange = (
 		e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -52,9 +59,7 @@ export default function UploadPage() {
 		const { name, value, type } = e.target as any;
 		setCarData(prev => ({
 			...prev,
-			[name]: type === 'checkbox' 
-				? (e.target as HTMLInputElement).checked
-				: name === 'año' || name === 'precio' || name === 'kilometraje' || name === 'cilindrada'
+			[name]: name === 'año' || name === 'precio' || name === 'kilometraje' || name === 'cilindrada' || name === 'stock'
 				? Number(value)
 				: value,
 		}));
@@ -62,8 +67,31 @@ export default function UploadPage() {
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (e.target.files) {
-			setFiles(Array.from(e.target.files));
+			const fileArray = Array.from(e.target.files);
+			setFiles(fileArray);
+			
+			// Crear previsualizaciones
+			const previewUrls = fileArray.map(file => URL.createObjectURL(file));
+			setPreviews(previewUrls);
 		}
+	};
+
+	const handleRemoveImage = (index: number) => {
+		setFiles(prev => prev.filter((_, i) => i !== index));
+		setPreviews(prev => {
+			const newPreviews = prev.filter((_, i) => i !== index);
+			// Limpiar URL de objeto para liberar memoria
+			URL.revokeObjectURL(prev[index]);
+			return newPreviews;
+		});
+	};
+
+	const handleContinueUploading = () => {
+		setShowSuccessModal(false);
+	};
+
+	const handleGoToStock = () => {
+		window.location.href = '/stock';
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
@@ -90,21 +118,25 @@ export default function UploadPage() {
 
 			if (response.ok) {
 				const data = result as CreateResponse;
-				setMessage(`✅ Auto subido exitosamente. ID: ${data.autoId}`);
+				setUploadedAutoId(data.autoId);
+				setShowSuccessModal(true);
 				setCarData({
 					marca: '',
 					modelo: '',
 					año: new Date().getFullYear(),
 					precio: 0,
+					moneda: 'USD',
 					descripcion: '',
 					kilometraje: 0,
 					cilindrada: 0,
-					deuda: false,
+					deuda: 'sin deuda',
+					stock: 1,
 					color: '',
 					estado: 'nuevo',
 					version: '',
 				});
 				setFiles([]);
+				setPreviews([]);
 			} else {
 				const error = result as ErrorResponse;
 				setMessage(`❌ Error: ${error.message}`);
@@ -118,6 +150,41 @@ export default function UploadPage() {
 
 	return (
 		<>
+			{/* Modal de Éxito */}
+			{showSuccessModal && (
+				<div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+					<div className="bg-white rounded-lg shadow-2xl p-8 max-w-sm mx-4 animate-in">
+						<div className="text-center">
+							<div className="flex justify-center mb-4">
+								<div className="rounded-full bg-green-100 p-3">
+									<svg className="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+										<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+									</svg>
+								</div>
+							</div>
+							<h2 className="text-2xl font-bold text-gray-900 mb-2">
+								¡Auto Subido Exitosamente!
+							</h2>
+							
+							<div className="flex flex-col gap-3">
+								<button
+									onClick={handleContinueUploading}
+									className="w-full px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg transition-colors"
+								>
+									Seguir Subiendo Autos
+								</button>
+								<button
+									onClick={handleGoToStock}
+									className="w-full px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg transition-colors flex items-center justify-center gap-2"
+								>
+									<span>📋</span> Ir al Stock
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			)}
+
 			<header className="w-full bg-white shadow-sm border-b">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
 					<h1 className="text-3xl font-bold text-gray-900">
@@ -137,7 +204,7 @@ export default function UploadPage() {
 			<main className="flex-1 py-6">
 				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 					<form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-8">
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+						<div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
 							{/* Marca */}
 							<div>
 								<label className="block text-base font-bold text-gray-900 mb-2">
@@ -149,7 +216,7 @@ export default function UploadPage() {
 									value={carData.marca}
 									onChange={handleInputChange}
 									required
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
 									placeholder="Ej: Toyota"
 								/>
 							</div>
@@ -165,7 +232,7 @@ export default function UploadPage() {
 									value={carData.modelo}
 									onChange={handleInputChange}
 									required
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
 									placeholder="Ej: Corolla"
 								/>
 							</div>
@@ -181,7 +248,7 @@ export default function UploadPage() {
 									value={carData.año}
 									onChange={handleInputChange}
 									required
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
 									placeholder="Ej: 2023"
 								/>
 							</div>
@@ -196,26 +263,47 @@ export default function UploadPage() {
 									name="kilometraje"
 									value={carData.kilometraje}
 									onChange={handleInputChange}
+									step="100"
 									required
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
 									placeholder="Ej: 50000"
 								/>
 							</div>
+						</div>
 
+						{/* Segunda fila: Precio y Cilindrada */}
+						<div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
 							{/* Precio */}
 							<div>
 								<label className="block text-base font-bold text-gray-900 mb-2">
-									Precio (USD)
+									Precio
 								</label>
 								<input
 									type="number"
 									name="precio"
 									value={carData.precio}
 									onChange={handleInputChange}
+									step="100"
 									required
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
 									placeholder="Ej: 25000"
 								/>
+							</div>
+
+							{/* Moneda */}
+							<div>
+								<label className="block text-base font-bold text-gray-900 mb-2">
+									Moneda
+								</label>
+								<select
+									name="moneda"
+									value={carData.moneda}
+									onChange={handleInputChange}
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
+								>
+									<option value="USD">🇺🇸 (USD)</option>
+									<option value="UYU">🇺🇾 (UYU)</option>
+								</select>
 							</div>
 
 							{/* Cilindrada */}
@@ -228,96 +316,118 @@ export default function UploadPage() {
 									name="cilindrada"
 									value={carData.cilindrada}
 									onChange={handleInputChange}
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
-									placeholder="Ej: 1800"
-								/>
-							</div>
-						</div>
-
-						{/* Segunda fila de campos */}
-						<div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-							{/* Color */}
-							<div>
-								<label className="block text-base font-bold text-gray-900 mb-2">
-									Color
-								</label>
-								<input
-									type="text"
-									name="color"
-									value={carData.color}
-									onChange={handleInputChange}
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
-									placeholder="Ej: Negro"
+									step="0.1"
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
+									placeholder="Ej: 1.8"
 								/>
 							</div>
 
-							{/* Estado */}
+			{/* Deuda */}
 							<div>
 								<label className="block text-base font-bold text-gray-900 mb-2">
-									Estado
+									Deuda
 								</label>
 								<select
-									name="estado"
-									value={carData.estado}
+									name="deuda"
+									value={carData.deuda}
 									onChange={handleInputChange}
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
 								>
-									<option value="nuevo">Nuevo</option>
-									<option value="semi-nuevo">Semi Nuevo</option>
-									<option value="usado">Usado</option>
+									<option value="sin deuda">Sin deuda</option>
+									<option value="con deuda">Con deuda</option>
 								</select>
-							</div>
-
-							{/* Versión */}
-							<div>
-								<label className="block text-base font-bold text-gray-900 mb-2">
-									Versión
-								</label>
-								<input
-									type="text"
-									name="version"
-									value={carData.version}
-									onChange={handleInputChange}
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent  text-lg"
-									placeholder="Ej: XLE"
-								/>
-							</div>
-
-							{/* Deuda */}
-							<div className="flex items-end">
-								<label className="flex items-center cursor-pointer">
-									<input
-										type="checkbox"
-										name="deuda"
-										checked={carData.deuda}
-										onChange={handleInputChange}
-										className="w-6 h-6 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-									/>
-									<span className="ml-3 text-base font-bold text-gray-900">
-										{carData.deuda ? '⚠️ Con Deuda' : '✓ Al Día'}
-									</span>
-								</label>
 							</div>
 						</div>
 
-						{/* Descripción y Fotos en una fila */}
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-							{/* Descripción */}
+					{/* Tercera fila: Color, Estado, Versión */}
+					<div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+						{/* Color */}
+						<div>
+							<label className="block text-base font-bold text-gray-900 mb-2">
+								Color
+							</label>
+							<input
+								type="text"
+								name="color"
+								value={carData.color}
+								onChange={handleInputChange}
+								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
+								placeholder="Ej: Negro"
+							/>
+						</div>
+
+						{/* Estado */}
+						<div>
+							<label className="block text-base font-bold text-gray-900 mb-2">
+								Estado
+							</label>
+							<select
+								name="estado"
+								value={carData.estado}
+								onChange={handleInputChange}
+								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
+							>
+								<option value="nuevo">Nuevo</option>
+								<option value="semi-nuevo">Semi Nuevo</option>
+								<option value="usado">Usado</option>
+							</select>
+						</div>
+
+						{/* Versión */}
+						<div>
+							<label className="block text-base font-bold text-gray-900 mb-2">
+								Versión
+							</label>
+							<input
+								type="text"
+								name="version"
+								value={carData.version}
+								onChange={handleInputChange}
+								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
+								placeholder="Ej: XLE"
+							/>
+						</div>
+					</div>
+
+					{/* Cuarta fila: Stock (solo habilitado si estado es "nuevo") */}
+					{carData.estado === 'nuevo' && (
+						<div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
 							<div>
 								<label className="block text-base font-bold text-gray-900 mb-2">
-									Descripción
+									Stock
 								</label>
-								<textarea
-									name="descripcion"
-									value={carData.descripcion}
+								<input
+									type="number"
+									name="stock"
+									value={carData.stock}
 									onChange={handleInputChange}
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-blue-600 text-lg"
-									placeholder="Detalles adicionales..."
-									rows={5}
+									min="1"
+									required
+									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
+									placeholder="Ej: 1"
 								/>
 							</div>
+						</div>
+					)}
 
-							{/* Fotos */}
+					{/* Descripción y Fotos en una fila */}
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+						{/* Descripción */}
+						<div>
+							<label className="block text-base font-bold text-gray-900 mb-2">
+								Descripción
+							</label>
+							<textarea
+								name="descripcion"
+								value={carData.descripcion}
+								onChange={handleInputChange}
+								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg placeholder-gray-400"
+								placeholder="Detalles adicionales..."
+								rows={5}
+							/>
+						</div>
+
+						{/* Fotos */}
 							<div>
 								<label className="block text-base font-bold text-gray-900 mb-2">
 									Fotos del Auto
@@ -343,13 +453,30 @@ export default function UploadPage() {
 									</label>
 								</div>
 								{files.length > 0 && (
-									<div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-										<p className="text-sm font-semibold text-blue-700">
-											✓ {files.length} archivo(s)
+									<div className="mt-4">
+										<p className="text-sm font-semibold text-blue-700 mb-3">
+											✓ {files.length} imagen(es) seleccionada(s)
 										</p>
-										<div className="mt-2 text-sm text-gray-600 max-h-20 overflow-y-auto">
-											{Array.from(files).map((file, index) => (
-												<div key={index} className="truncate">{file.name}</div>
+										<div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+											{previews.map((preview, index) => (
+												<div key={index} className="relative group">
+													<img
+														src={preview}
+														alt={`Preview ${index + 1}`}
+														className="w-full h-24 object-cover rounded-lg border border-blue-200 cursor-pointer"
+														onClick={() => handleRemoveImage(index)}
+													/>
+													<button
+														type="button"
+														onClick={() => handleRemoveImage(index)}
+														className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+														title="Eliminar imagen"
+													>
+														<svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+															<path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+														</svg>
+													</button>
+												</div>
 											))}
 										</div>
 									</div>

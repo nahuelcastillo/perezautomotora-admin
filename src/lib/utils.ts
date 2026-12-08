@@ -34,8 +34,14 @@ export interface Auto {
 	modelo: string;
 	año: number;
 	precio: number;
+	moneda?: string;
 	descripcion: string;
 	kilometraje: number;
+	cilindrada?: number;
+	color?: string;
+	estado?: string;
+	version?: string;
+	deuda?: string;
 	fotos: string[];
 	createdAt: string;
 	updatedAt?: string;

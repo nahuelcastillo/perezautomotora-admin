@@ -14,7 +14,7 @@ interface Auto {
 	descripcion: string;
 	kilometraje: number;
 	cilindrada: number;
-	deuda: boolean;
+	deuda: string;
 	color: string;
 	estado: string;
 	version: string;
@@ -254,7 +254,7 @@ export default function StockPage() {
 													}`}>
 														{auto.estado}
 													</span>
-													{auto.deuda && (
+													{auto.deuda === 'con deuda' && (
 														<span className="text-xs font-semibold px-3 py-1 rounded-full bg-red-100 text-red-800">
 															Con Deuda
 														</span>
@@ -379,7 +379,7 @@ export default function StockPage() {
 									<div className="border-l-4 border-blue-500 pl-4">
 										<p className="text-sm text-gray-600">Deuda</p>
 										<p className="text-lg font-semibold text-gray-900">
-											{selectedAuto.deuda ? '✅ Sí' : '❌ No'}
+											{selectedAuto.deuda === 'con deuda' ? '✅ Sí' : '❌ No'}
 										</p>
 									</div>
 								</div>

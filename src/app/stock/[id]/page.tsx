@@ -15,7 +15,7 @@ interface Auto {
 	descripcion: string;
 	kilometraje: number;
 	cilindrada: number;
-	deuda: boolean;
+	deuda: string;
 	color: string;
 	estado: string;
 	version: string;
@@ -43,7 +43,7 @@ export default function EditAutoPage() {
 		descripcion: '',
 		kilometraje: 0,
 		cilindrada: 0,
-		deuda: false,
+		deuda: 'sin deuda',
 		color: '',
 		estado: 'nuevo',
 		version: '',
@@ -73,7 +73,7 @@ export default function EditAutoPage() {
 						descripcion: foundAuto.descripcion,
 						kilometraje: foundAuto.kilometraje,
 						cilindrada: foundAuto.cilindrada || 0,
-						deuda: foundAuto.deuda || false,
+						deuda: foundAuto.deuda || 'sin deuda',
 						color: foundAuto.color || '',
 						estado: foundAuto.estado || 'nuevo',
 						version: foundAuto.version || '',
@@ -97,7 +97,9 @@ export default function EditAutoPage() {
 		const { name, value, type } = e.target as any;
 		setFormData(prev => ({
 			...prev,
-			[name]: type === 'checkbox' 
+			[name]: name === 'deuda' && type === 'checkbox'
+				? (e.target as HTMLInputElement).checked ? 'con deuda' : 'sin deuda'
+				: type === 'checkbox' 
 				? (e.target as HTMLInputElement).checked
 				: name === 'año' || name === 'precio' || name === 'kilometraje' || name === 'cilindrada'
 				? Number(value)
@@ -393,7 +395,7 @@ export default function EditAutoPage() {
 										<input
 											type="checkbox"
 											name="deuda"
-											checked={formData.deuda}
+											checked={formData.deuda === 'con deuda'}
 											onChange={handleInputChange}
 											className="w-4 h-4 border border-gray-300 rounded focus:outline-none"
 										/>
