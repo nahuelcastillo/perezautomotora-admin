@@ -43,7 +43,7 @@ export async function PUT(
 			String(descripcion || ''),
 			Number(kilometraje || 0),
 			Number(cilindrada || 0),
-			deuda ? 1 : 0,
+			String(deuda) === 'true' || deuda === true ? 'con deuda' : 'sin deuda',
 			String(color || ''),
 			String(estado || 'nuevo'),
 			String(version || ''),
